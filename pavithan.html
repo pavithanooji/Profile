@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Pavitha Nooji | Explainable AI Researcher </title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+  --white: #ffffff;
+  --off-white: #f7f9fc;
+  --light: #eef2f8;
+  --light2: #dce6f5;
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+  --navy: #0f2557;
+  --navy2: #0a1a3e;
+  --gold: #c8941a;
+  --gold2: #f0b429;
+  --slate: #334155;
+  --slate2: #475569;
+  --slate3: #64748b;
+  --slate4: #94a3b8;
+  --border: #e2e8f0;
+  --border2: #cbd5e1;
+  --shadow-sm: 0 1px 3px rgba(15,37,87,0.08), 0 1px 2px rgba(15,37,87,0.06);
+  --shadow: 0 4px 16px rgba(15,37,87,0.1), 0 2px 8px rgba(15,37,87,0.06);
+  --shadow-lg: 0 12px 40px rgba(15,37,87,0.14), 0 4px 16px rgba(15,37,87,0.08);
+  --shadow-blue: 0 8px 30px rgba(37,99,235,0.18);
+  --nav-h: 68px;
+  --radius: 12px;
+  --radius2: 8px;
+}
+
+/* Native cursor remains visible — we only overlay the decorative ring/dot */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'Source Sans 3', sans-serif;
+  background:var(--off-white);
+  color:var(--slate);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 9-7 1-4 7z' fill='white' stroke='%23333' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
+}
+
+/* ---- SUBTLE PATTERN ---- */
+body::before {
+  content:'';
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background-image: radial-gradient(circle at 20% 20%, rgba(37,99,235,0.03) 0%, transparent 60%),
+                    radial-gradient(circle at 80% 80%, rgba(29,78,216,0.04) 0%, transparent 50%);
+  pointer-events:none; z-index:0;
+}
+
+/* ---- CUSTOM CURSOR OVERLAY (decorative, non-blocking) ---- */
+.cursor-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--blue-600);
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: width 0.15s, height 0.15s, opacity 0.3s, background 0.2s;
+}
+.cursor-ring {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid var(--blue-400);
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: width 0.22s ease, height 0.22s ease, border-color 0.2s, opacity 0.3s, background 0.2s;
+  opacity: 0.65;
+}
+.cursor-ring.hovered {
+  width: 54px; height: 54px;
+  border-color: var(--blue-600);
+  opacity: 0.85;
+  background: rgba(37,99,235,0.07);
+}
+.cursor-dot.hovered {
+  background: var(--blue-800);
+  width: 10px; height: 10px;
+}
+
+/* ---- LOADER ---- */
+#loader {
+  position:fixed; inset:0; background:var(--white); z-index:9999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity 0.4s, visibility 0.4s;
+}
+#loader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+.loader-crest {
+  width:64px; height:64px; border-radius:50%;
+  background:linear-gradient(135deg, var(--blue-700), var(--blue-500));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display', serif; font-size:26px; font-weight:700; color:#fff;
+  margin-bottom:20px; box-shadow:var(--shadow-blue);
+  animation:crestPulse 1.5s ease-in-out infinite;
+}
+@keyframes crestPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+.loader-bar {
+  width:160px; height:3px; background:var(--light2); border-radius:2px; overflow:hidden; margin-top:14px;
+}
+.loader-bar-inner {
+  height:100%; width:0%; background:linear-gradient(90deg,var(--blue-700),var(--blue-400));
+  border-radius:2px; animation:loaderBar 0.9s ease forwards;
+}
+@keyframes loaderBar { from{width:0%} to{width:100%} }
+.loader-text { font-size:13px; color:var(--slate3); letter-spacing:3px; text-transform:uppercase; font-weight:500; }
+
+/* ---- NAV ---- */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000; height:var(--nav-h);
+  background:rgba(255,255,255,0.97); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 48px;
+  box-shadow:0 1px 8px rgba(15,37,87,0.06);
+}
+.nav-brand {
+  display:flex; align-items:center; gap:14px;
+}
+.nav-crest {
+  width:38px; height:38px; border-radius:50%;
+  background:linear-gradient(135deg, var(--blue-700), var(--blue-500));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:#fff;
+  flex-shrink:0;
+}
+.nav-name {
+  font-family:'Playfair Display', serif; font-size:17px; font-weight:600; color:var(--navy);
+  line-height:1.2;
+}
+.nav-name small { display:block; font-family:'Source Sans 3',sans-serif; font-size:11px; font-weight:400; color:var(--slate3); font-style:italic; letter-spacing:0.3px; }
+.nav-links { display:flex; align-items:center; gap:2px; }
+.nav-link {
+  font-size:13px; font-weight:500; color:var(--slate2); padding:6px 11px;
+  border-radius:6px; transition:all 0.2s;
+  text-decoration:none; letter-spacing:0.2px;
+}
+.nav-link:hover, .nav-link.active { color:var(--blue-700); background:var(--blue-50); }
+.nav-link.active { font-weight:600; }
+.nav-cv-btn {
+  padding:8px 20px; background:var(--blue-700); color:#fff; border:none;
+  border-radius:6px; font-size:13px; font-weight:600;
+  text-decoration:none; transition:all 0.2s; white-space:nowrap;
+  font-family:'Source Sans 3',sans-serif;
+}
+.nav-cv-btn:hover { background:var(--blue-800); box-shadow:var(--shadow-blue); transform:translateY(-1px); }
+.hamburger { display:none; flex-direction:column; gap:4px; padding:8px; }
+.hamburger span { width:22px; height:2px; background:var(--slate2); border-radius:2px; transition:all 0.3s; }
+.mobile-menu {
+  display:none; position:fixed; top:var(--nav-h); left:0; right:0;
+  background:rgba(255,255,255,0.98); backdrop-filter:blur(20px);
+  padding:16px 20px; border-bottom:1px solid var(--border); z-index:999;
+  flex-direction:column; gap:2px;
+}
+.mobile-menu.open { display:flex; }
+
+/* ---- SECTIONS ---- */
+section {
+  min-height:100vh; padding:calc(var(--nav-h) + 40px) 48px 40px;
+  position:relative; z-index:1; display:none;
+}
+section.active { display:block; }
+.section-inner { max-width:1160px; margin:0 auto; }
+
+.section-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:12px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--blue-600); margin-bottom:14px;
+}
+.section-eyebrow::before { content:''; width:24px; height:2px; background:var(--blue-600); border-radius:1px; }
+.section-title {
+  font-family:'Playfair Display', serif;
+  font-size:clamp(32px,4.5vw,50px); font-weight:700; color:var(--navy);
+  margin-bottom:14px; line-height:1.15;
+}
+.section-subtitle { font-size:16px; color:var(--slate3); margin-bottom:32px; max-width:560px; line-height:1.7; }
+.rule { width:56px; height:3px; border-radius:2px; background:linear-gradient(90deg,var(--blue-600),var(--blue-400)); margin-bottom:20px; }
+
+/* ========== HOME ========== */
+#home { padding-top:0; display:flex; align-items:center; min-height:100vh; }
+.hero-wrap {
+  width:100%; max-width:1160px; margin:0 auto;
+  display:grid; grid-template-columns:1fr 380px; gap:80px; align-items:center;
+  padding:calc(var(--nav-h) + 40px) 0 60px;
+}
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:10px; margin-bottom:28px;
+  padding:7px 18px; background:var(--blue-50); border:1px solid var(--blue-200);
+  border-radius:50px; font-size:13px; font-weight:500; color:var(--blue-700);
+}
+.hero-eyebrow .dot { width:7px; height:7px; border-radius:50%; background:var(--blue-500); animation:blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.hero-name {
+  font-family:'Playfair Display', serif;
+  font-size:clamp(42px,6vw,70px); font-weight:800; line-height:1.05; color:var(--navy);
+  margin-bottom:18px;
+}
+.hero-name span { color:var(--blue-700); }
+.hero-role { font-size:17px; font-weight:600; color:var(--blue-800); margin-bottom:6px; }
+.hero-dept { font-size:14px; color:var(--slate3); margin-bottom:28px; }
+.hero-bio {
+  font-size:16px; color:var(--slate2); line-height:1.85; margin-bottom:36px; max-width:550px;
+  padding-left:16px; border-left:3px solid var(--blue-200);
+}
+.hero-stats { display:flex; gap:36px; margin-bottom:36px; flex-wrap:wrap; }
+.hero-stat { }
+.hero-stat .num {
+  font-family:'Playfair Display', serif; font-size:34px; font-weight:700;
+  color:var(--blue-700); display:block; line-height:1;
+}
+.hero-stat .lbl { font-size:12px; color:var(--slate3); text-transform:uppercase; letter-spacing:1px; margin-top:3px; }
+.hero-btns { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:28px; }
+.btn-primary {
+  padding:12px 28px; background:var(--blue-700); color:#fff; border:none;
+  border-radius:7px; font-size:14px; font-weight:600;
+  transition:all 0.25s; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+  font-family:'Source Sans 3',sans-serif; box-shadow:var(--shadow-blue);
+}
+.btn-primary:hover { background:var(--blue-800); transform:translateY(-2px); box-shadow:0 12px 36px rgba(37,99,235,0.28); }
+.btn-outline {
+  padding:12px 28px; background:transparent; color:var(--blue-700);
+  border:1.5px solid var(--blue-300); border-radius:7px; font-size:14px; font-weight:600;
+  transition:all 0.25s; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+  font-family:'Source Sans 3',sans-serif;
+}
+.btn-outline:hover { background:var(--blue-50); border-color:var(--blue-500); transform:translateY(-2px); }
+.hero-profiles { display:flex; gap:10px; flex-wrap:wrap; }
+.profile-pill {
+  padding:6px 14px; background:var(--white); border:1px solid var(--border2);
+  border-radius:50px; font-size:12px; font-weight:500; color:var(--slate2);
+  text-decoration:none; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px;
+  box-shadow:var(--shadow-sm);
+}
+.profile-pill:hover { border-color:var(--blue-400); color:var(--blue-700); background:var(--blue-50); transform:translateY(-1px); }
+
+/* Profile Card */
+.profile-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:16px; padding:36px 28px; box-shadow:var(--shadow-lg);
+  position:relative; overflow:hidden;
+}
+.profile-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg,var(--blue-700),var(--blue-500),var(--blue-300));
+}
+.profile-card::after {
+  content:''; position:absolute; bottom:0; right:0;
+  width:120px; height:120px;
+  background:radial-gradient(circle,rgba(37,99,235,0.06),transparent 70%);
+  pointer-events:none;
+}
+.profile-avatar {
+  width:110px; height:110px; border-radius:50%; margin:0 auto 20px;
+  background:linear-gradient(135deg,var(--blue-800),var(--blue-500));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif; font-size:38px; font-weight:700; color:#fff;
+  border:4px solid var(--white); box-shadow:0 0 0 2px var(--blue-200), var(--shadow);
+}
+.profile-info { text-align:center; }
+.profile-info h3 { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+.profile-info .sub { font-size:13px; color:var(--slate3); margin-bottom:20px; }
+.profile-tags { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-bottom:20px; }
+.profile-tag {
+  font-size:11px; padding:4px 12px; border-radius:20px;
+  background:var(--blue-50); border:1px solid var(--blue-200); color:var(--blue-700);
+  font-weight:500;
+}
+.profile-meta { display:flex; flex-direction:column; gap:7px; }
+.profile-meta-row {
+  display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--slate2);
+  padding:8px 12px; background:var(--off-white); border-radius:7px; text-align:left;
+}
+.profile-meta-row .ico { font-size:15px; flex-shrink:0; }
+
+/* ========== ABOUT ========== */
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius); padding:28px; box-shadow:var(--shadow-sm);
+  transition:all 0.25s;
+}
+.card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-2px); }
+.card h3 {
+  font-family:'Playfair Display',serif; font-size:18px; font-weight:600;
+  color:var(--navy); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+}
+.card p { font-size:15px; color:var(--slate2); line-height:1.8; }
+.card p strong { color:var(--navy); font-weight:600; }
+.skills-wrap { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.skill-tag {
+  font-size:12px; padding:5px 13px; border-radius:20px;
+  background:var(--light); border:1px solid var(--border2); color:var(--slate);
+  font-weight:500; transition:all 0.2s;
+}
+.skill-tag:hover { background:var(--blue-50); border-color:var(--blue-300); color:var(--blue-700); }
+.contact-pairs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.contact-pair {
+  display:flex; align-items:flex-start; gap:10px; padding:12px;
+  background:var(--off-white); border:1px solid var(--border); border-radius:8px;
+}
+.contact-pair .ico { font-size:16px; margin-top:1px; }
+.contact-pair .lbl { font-size:11px; color:var(--slate3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px; }
+.contact-pair a, .contact-pair span { font-size:13px; color:var(--blue-700); text-decoration:none; }
+.contact-pair span { color:var(--slate); }
+.contact-pair a:hover { text-decoration:underline; }
+.scholarship-card {
+  grid-column:1/-1;
+  background:linear-gradient(135deg,var(--blue-50),var(--white));
+  border:1px solid var(--blue-200); border-radius:var(--radius); padding:28px;
+}
+.scholarship-card h3 { color:var(--blue-800); }
+
+/* ========== EXPERIENCE ========== */
+.timeline { position:relative; padding-left:44px; }
+.timeline::before {
+  content:''; position:absolute; left:18px; top:8px; bottom:0; width:1.5px;
+  background:linear-gradient(180deg,var(--blue-400),var(--blue-100),transparent);
+}
+.tl-item { position:relative; margin-bottom:28px; animation:fadeUp 0.5s ease both; }
+.tl-dot {
+  position:absolute; left:-34px; top:14px; width:14px; height:14px;
+  border-radius:50%; background:var(--blue-600); border:3px solid var(--white);
+  box-shadow:0 0 0 2px var(--blue-300);
+}
+.tl-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:22px 24px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+}
+.tl-card:hover { border-color:var(--blue-200); box-shadow:var(--shadow); transform:translateX(3px); }
+.tl-period {
+  font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--blue-600);
+  font-weight:500; letter-spacing:0.5px; margin-bottom:6px;
+}
+.tl-role { font-family:'Playfair Display',serif; font-size:17px; font-weight:600; color:var(--navy); margin-bottom:3px; }
+.tl-org { font-size:13.5px; color:var(--slate3); }
+.tl-badge {
+  display:inline-block; margin-top:10px; font-size:11px; padding:3px 10px;
+  border-radius:20px; font-weight:500;
+}
+.tl-badge.academia { background:var(--blue-50); border:1px solid var(--blue-200); color:var(--blue-700); }
+.tl-badge.industry { background:#fff7ed; border:1px solid #fed7aa; color:#c2410c; }
+.tl-badge.training { background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; }
+.tl-badge.leadership { background:#fdf4ff; border:1px solid #e9d5ff; color:#7c3aed; }
+
+/* ========== EDUCATION ========== */
+.edu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+.edu-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:26px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  position:relative; overflow:hidden;
+}
+.edu-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--blue-700),var(--blue-400));
+}
+.edu-card.gold::before { background:linear-gradient(90deg,var(--gold),var(--gold2)); }
+.edu-card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-4px); }
+.edu-degree { font-family:'Playfair Display',serif; font-size:16px; font-weight:600; color:var(--navy); margin-bottom:7px; }
+.edu-field { font-size:13.5px; color:var(--blue-600); font-weight:500; margin-bottom:6px; }
+.edu-inst { font-size:13px; color:var(--slate2); margin-bottom:6px; }
+.edu-period { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--slate3); }
+.edu-grade {
+  margin-top:14px; font-size:12px; padding:5px 12px; border-radius:6px;
+  background:var(--blue-50); border:1px solid var(--blue-200); color:var(--blue-700);
+  display:inline-block; font-weight:500;
+}
+.edu-grade.gold { background:#fffbeb; border-color:#fde68a; color:var(--gold); }
+
+/* ========== RESEARCH ========== */
+.research-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin-bottom:32px; }
+.research-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:28px 24px; box-shadow:var(--shadow-sm); transition:all 0.25s; text-align:left;
+}
+.research-card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-4px); }
+.research-ico {
+  width:44px; height:44px; border-radius:10px;
+  background:var(--blue-50); border:1px solid var(--blue-200);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin-bottom:16px;
+}
+.research-card h3 { font-family:'Playfair Display',serif; font-size:16px; font-weight:600; color:var(--navy); margin-bottom:10px; }
+.research-card p { font-size:13.5px; color:var(--slate2); line-height:1.75; }
+.research-highlight {
+  background:var(--white); border:1px solid var(--blue-200);
+  border-radius:var(--radius); padding:30px; box-shadow:var(--shadow);
+}
+.research-highlight h3 { font-family:'Playfair Display',serif; font-size:18px; font-weight:600; color:var(--navy); margin-bottom:14px; }
+
+/* ========== PUBLICATIONS ========== */
+.pub-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+.filter-btn {
+  padding:7px 18px; border-radius:50px; border:1.5px solid var(--border2);
+  background:var(--white); color:var(--slate2); font-size:13px; font-weight:500;
+  transition:all 0.2s; font-family:'Source Sans 3',sans-serif;
+  box-shadow:var(--shadow-sm);
+}
+.filter-btn.active, .filter-btn:hover {
+  background:var(--blue-700); border-color:var(--blue-700); color:#fff; box-shadow:var(--shadow-blue);
+}
+.pub-list { display:flex; flex-direction:column; gap:14px; }
+.pub-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:22px 24px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  display:flex; gap:18px; align-items:flex-start;
+}
+.pub-card:hover { border-color:var(--blue-200); box-shadow:var(--shadow); transform:translateX(3px); }
+.pub-num {
+  min-width:34px; height:34px; border-radius:7px;
+  background:var(--blue-700);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; color:#fff; flex-shrink:0;
+  font-family:'Playfair Display',serif;
+}
+.pub-content { flex:1; }
+.pub-title { font-size:14.5px; font-weight:500; color:var(--navy); margin-bottom:5px; line-height:1.6; }
+.pub-journal { font-size:13px; color:var(--blue-600); margin-bottom:8px; font-style:italic; }
+.pub-tags { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.pub-tag {
+  font-size:11px; padding:3px 9px; border-radius:12px; font-weight:500;
+  background:var(--blue-50); border:1px solid var(--blue-200); color:var(--blue-700);
+}
+.pub-tag.wos { background:#f0fdf4; border-color:#bbf7d0; color:#15803d; }
+.pub-tag.abdc { background:#fffbeb; border-color:#fde68a; color:var(--gold); }
+.pub-year { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--slate3); }
+.pub-doi { font-size:12px; color:var(--blue-600); text-decoration:none; display:inline-flex; align-items:center; gap:4px; margin-top:6px; }
+.pub-doi:hover { text-decoration:underline; }
+
+/* ========== PATENTS ========== */
+.patent-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+.patent-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:26px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  border-left:4px solid var(--blue-400);
+}
+.patent-card:hover { box-shadow:var(--shadow); border-left-color:var(--blue-700); transform:translateY(-3px); }
+.patent-tag {
+  display:inline-block; font-size:10px; font-weight:600; letter-spacing:2px;
+  text-transform:uppercase; color:var(--blue-600); background:var(--blue-50);
+  border:1px solid var(--blue-200); padding:3px 10px; border-radius:4px; margin-bottom:12px;
+}
+.patent-title { font-family:'Playfair Display',serif; font-size:15.5px; font-weight:600; color:var(--navy); margin-bottom:12px; line-height:1.5; }
+.patent-num {
+  font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--slate3);
+  background:var(--off-white); padding:4px 10px; border-radius:5px; border:1px solid var(--border);
+  display:inline-block; margin-bottom:6px;
+}
+.patent-date { font-size:12px; color:var(--slate3); }
+
+/* ========== CONFERENCES ========== */
+.conf-list { display:flex; flex-direction:column; gap:12px; }
+.conf-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:18px 22px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  display:flex; gap:16px; align-items:flex-start;
+}
+.conf-card:hover { border-color:var(--blue-200); transform:translateX(3px); }
+.conf-yr {
+  min-width:52px; text-align:center; padding:6px 8px; border-radius:7px;
+  background:var(--blue-700); font-size:13px; font-weight:700; color:#fff;
+  font-family:'Playfair Display',serif; flex-shrink:0;
+}
+.conf-title { font-size:14px; font-weight:500; color:var(--navy); margin-bottom:5px; line-height:1.6; }
+.conf-venue { font-size:12.5px; color:var(--slate3); }
+.conf-index { font-size:11px; color:var(--blue-600); font-weight:500; margin-top:3px; }
+
+/* ========== CERTIFICATIONS ========== */
+.cert-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+.cert-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:18px 20px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  display:flex; align-items:flex-start; gap:14px;
+}
+.cert-card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-2px); }
+.cert-ico {
+  width:40px; height:40px; border-radius:8px; flex-shrink:0;
+  background:var(--blue-50); border:1px solid var(--blue-200);
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.cert-name { font-size:13.5px; font-weight:500; color:var(--navy); margin-bottom:3px; line-height:1.5; }
+.cert-issuer { font-size:12px; color:var(--blue-600); font-weight:500; }
+
+/* ========== ADMIN ========== */
+.admin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+.admin-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:18px 22px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  display:flex; align-items:center; gap:14px;
+}
+.admin-card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateX(3px); }
+.admin-ico {
+  width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue-700),var(--blue-500));
+  display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;
+}
+.admin-role { font-size:14px; font-weight:500; color:var(--navy); line-height:1.5; }
+.admin-dept { font-size:12px; color:var(--slate3); margin-top:2px; }
+
+/* ========== FDP ========== */
+.fdp-list { display:flex; flex-direction:column; gap:10px; }
+.fdp-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius2);
+  padding:16px 20px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+  border-left:3px solid var(--blue-300);
+}
+.fdp-card:hover { border-left-color:var(--blue-600); transform:translateX(3px); }
+.fdp-title { font-size:14px; font-weight:500; color:var(--navy); margin-bottom:6px; line-height:1.6; }
+.fdp-meta { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.fdp-yr { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--blue-600); font-weight:500; }
+.fdp-org { font-size:12px; color:var(--slate3); }
+.fdp-type {
+  font-size:11px; padding:2px 9px; border-radius:5px;
+  background:var(--blue-50); border:1px solid var(--blue-200); color:var(--blue-700); font-weight:500;
+}
+
+/* ========== ACHIEVEMENTS ========== */
+.stats-row {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:16px; margin-bottom:32px;
+}
+.stat-box {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px 20px; text-align:center; box-shadow:var(--shadow-sm);
+  transition:all 0.25s;
+}
+.stat-box:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-3px); }
+.stat-big {
+  font-family:'Playfair Display',serif; font-size:38px; font-weight:700;
+  color:var(--blue-700); display:block; line-height:1;
+}
+.stat-lbl { font-size:11.5px; color:var(--slate3); text-transform:uppercase; letter-spacing:1px; margin-top:6px; }
+.achieve-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:20px; }
+.achieve-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:26px; box-shadow:var(--shadow-sm); transition:all 0.25s;
+}
+.achieve-card:hover { box-shadow:var(--shadow); border-color:var(--blue-200); transform:translateY(-4px); }
+.achieve-ico-wrap {
+  width:48px; height:48px; border-radius:10px;
+  background:linear-gradient(135deg,var(--blue-700),var(--blue-500));
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  margin-bottom:16px;
+}
+.achieve-card h3 { font-family:'Playfair Display',serif; font-size:16px; font-weight:600; color:var(--navy); margin-bottom:10px; }
+.achieve-card p { font-size:13.5px; color:var(--slate2); line-height:1.75; }
+
+/* ========== CONTACT ========== */
+.contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+.form-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:36px; box-shadow:var(--shadow-sm);
+}
+.form-card h3 { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--navy); margin-bottom:24px; }
+.form-group { margin-bottom:18px; }
+.form-group label { display:block; font-size:13px; font-weight:500; color:var(--slate); margin-bottom:7px; }
+.form-input, .form-textarea {
+  width:100%; padding:11px 14px;
+  background:var(--off-white); border:1.5px solid var(--border2);
+  border-radius:7px; color:var(--slate); font-size:14.5px;
+  font-family:'Source Sans 3',sans-serif; transition:all 0.2s; outline:none;
+}
+.form-input:focus, .form-textarea:focus {
+  border-color:var(--blue-400); background:var(--white);
+  box-shadow:0 0 0 3px rgba(37,99,235,0.08);
+}
+.form-textarea { height:130px; resize:vertical; }
+
+/* Form status messages */
+.form-status {
+  padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
+  margin-top: 12px; display: none; align-items: center; gap: 10px;
+}
+.form-status.success {
+  background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; display: flex;
+}
+.form-status.error {
+  background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; display: flex;
+}
+.form-status.loading {
+  background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-700); display: flex;
+}
+
+.btn-primary:disabled {
+  opacity: 0.65; transform: none !important; box-shadow: none !important;
+}
+
+.info-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:36px; box-shadow:var(--shadow-sm);
+}
+.info-card h3 { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--navy); margin-bottom:24px; }
+.info-item {
+  display:flex; align-items:flex-start; gap:14px; margin-bottom:18px;
+  padding:14px 16px; background:var(--off-white); border:1px solid var(--border);
+  border-radius:8px; transition:all 0.2s;
+}
+.info-item:hover { border-color:var(--blue-200); }
+.info-ico {
+  width:40px; height:40px; border-radius:8px; flex-shrink:0;
+  background:var(--blue-700);
+  display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;
+}
+.info-lbl { font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--slate3); margin-bottom:3px; }
+.info-val { font-size:14px; color:var(--slate); font-weight:500; }
+.info-val a { color:var(--blue-700); text-decoration:none; }
+.info-val a:hover { text-decoration:underline; }
+
+/* ========== FOOTER ========== */
+footer {
+  background:var(--navy2); color:#e2e8f0;
+  padding:48px 48px 28px; position:relative; z-index:1;
+}
+.footer-inner { max-width:1160px; margin:0 auto; }
+.footer-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:52px; margin-bottom:36px; }
+.footer-brand .logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:#fff; margin-bottom:12px; }
+.footer-brand p { font-size:13.5px; color:#94a3b8; line-height:1.75; margin-bottom:20px; max-width:300px; }
+.footer-social-links { display:flex; flex-wrap:wrap; gap:8px; }
+.fslink {
+  padding:6px 13px; border-radius:6px; border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.05); color:#94a3b8; font-size:12px; text-decoration:none;
+  transition:all 0.2s; display:flex; align-items:center; gap:6px;
+}
+.fslink:hover { background:rgba(59,130,246,0.15); border-color:rgba(59,130,246,0.4); color:#93c5fd; }
+.footer-col h4 { font-family:'Playfair Display',serif; font-size:14px; font-weight:600; color:#fff; margin-bottom:20px; letter-spacing:0.5px; }
+.footer-nav { list-style:none; display:flex; flex-direction:column; gap:9px; }
+.footer-nav a { font-size:13.5px; color:#94a3b8; text-decoration:none; transition:color 0.2s; }
+.footer-nav a:hover { color:#93c5fd; }
+.footer-profiles { display:flex; flex-direction:column; gap:8px; }
+.footer-profile-link {
+  display:flex; align-items:center; gap:10px; padding:9px 12px;
+  border-radius:7px; border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.04); text-decoration:none; color:#94a3b8;
+  font-size:12.5px; transition:all 0.2s;
+}
+.footer-profile-link:hover { background:rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.3); color:#93c5fd; }
+.footer-rule { height:1px; background:rgba(255,255,255,0.08); margin-bottom:20px; }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.footer-copy { font-size:13px; color:#64748b; }
+.footer-copy span { color:#93c5fd; }
+.footer-bottom-links { display:flex; gap:20px; }
+.footer-bottom-links a { font-size:13px; color:#64748b; text-decoration:none; transition:color 0.2s; }
+.footer-bottom-links a:hover { color:#93c5fd; }
+
+/* ---- SCROLL TOP ---- */
+.scroll-top {
+  position:fixed; bottom:28px; right:28px; width:44px; height:44px; border-radius:10px;
+  background:var(--blue-700); color:#fff; font-size:18px;
+  display:flex; align-items:center; justify-content:center; z-index:500;
+  opacity:0; pointer-events:none; transition:all 0.3s; border:none;
+  box-shadow:var(--shadow-blue);
+}
+.scroll-top.visible { opacity:1; pointer-events:all; }
+.scroll-top:hover { background:var(--blue-800); transform:translateY(-3px); }
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);} }
+.fade-up { animation:fadeUp 0.55s ease both; }
+.d1{animation-delay:0.08s;} .d2{animation-delay:0.16s;} .d3{animation-delay:0.24s;} .d4{animation-delay:0.32s;}
+
+/* Spinner for loading state */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.4);
+  border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite;
+}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:1100px){
+  .hero-wrap{grid-template-columns:1fr;gap:40px;}
+  .hero-wrap .profile-card{display:none;}
+  .about-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-cv-btn{display:none;}
+  .hamburger{display:flex;}
+  section{padding:calc(var(--nav-h) + 30px) 20px 28px;}
+  footer{padding:36px 20px 20px;}
+  .footer-grid{grid-template-columns:1fr;}
+  .contact-pairs{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr 1fr;}
+  .hero-wrap{padding:calc(var(--nav-h) + 20px) 0 40px;}
+}
+@media(max-width:480px){
+  section{padding:calc(var(--nav-h) + 24px) 16px 24px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .hero-stats{gap:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR OVERLAY (decorative rings alongside native white arrow) -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-crest">PN</div>
+  <div class="loader-text">Loading Portfolio</div>
+  <div class="loader-bar"><div class="loader-bar-inner" id="loaderBar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-brand" onclick="showSection('home')">
+    <div class="nav-crest">PN</div>
+    <div class="nav-name">Dr. Pavitha Nooji</div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showSection('home')">Home</a>
+    <a class="nav-link" onclick="showSection('about')">About</a>
+    <a class="nav-link" onclick="showSection('experience')">Experience</a>
+    <a class="nav-link" onclick="showSection('education')">Education</a>
+    <a class="nav-link" onclick="showSection('research')">Research</a>
+    <a class="nav-link" onclick="showSection('publications')">Publications</a>
+    <a class="nav-link" onclick="showSection('patents')">Patents</a>
+    <a class="nav-link" onclick="showSection('conferences')">Conferences</a>
+    <a class="nav-link" onclick="showSection('certifications')">Certifications</a>
+    <a class="nav-link" onclick="showSection('admin')">Admin</a>
+    <a class="nav-link" onclick="showSection('fdp')">FDP</a>
+    <!----a class="nav-link" onclick="showSection('achievements')">Awards</a---->
+    <a class="nav-link" onclick="showSection('contact')">Contact</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a class="nav-link" onclick="showSection('home');closeMobileMenu()">Home</a>
+  <a class="nav-link" onclick="showSection('about');closeMobileMenu()">About</a>
+  <a class="nav-link" onclick="showSection('experience');closeMobileMenu()">Experience</a>
+  <a class="nav-link" onclick="showSection('education');closeMobileMenu()">Education</a>
+  <a class="nav-link" onclick="showSection('research');closeMobileMenu()">Research</a>
+  <a class="nav-link" onclick="showSection('publications');closeMobileMenu()">Publications</a>
+  <a class="nav-link" onclick="showSection('patents');closeMobileMenu()">Patents</a>
+  <a class="nav-link" onclick="showSection('conferences');closeMobileMenu()">Conferences</a>
+  <a class="nav-link" onclick="showSection('certifications');closeMobileMenu()">Certifications</a>
+  <a class="nav-link" onclick="showSection('admin');closeMobileMenu()">Admin Roles</a>
+  <a class="nav-link" onclick="showSection('fdp');closeMobileMenu()">FDP/STTP</a>
+  <a class="nav-link" onclick="showSection('achievements');closeMobileMenu()">Achievements</a>
+  <a class="nav-link" onclick="showSection('contact');closeMobileMenu()">Contact</a>
+</div>
+
+<!-- ======== HOME ======== -->
+<section id="home" class="active">
+  <div class="hero-wrap">
+    <div class="fade-up">
+      <div class="hero-eyebrow"><span class="dot"></span>Vishwakarma University, Pune, India</div>
+      <h1 class="hero-name">Dr. Pavitha<br><span>Nooji</span></h1>
+      <div class="hero-role">Associate Dean - Faculty of Science and Technology &amp; · Assistant Professor — Department of Artificial Intelligence</div>
+      <p class="hero-bio">PhD in Explainable AI · Post-Doctoral Researcher (National Taipei University of Business, Taiwan) · Certified Data Scientist with 18+ years experience in academia and industry. Pioneering research in XAI, Machine Learning, Credit Risk, and Healthcare AI.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="num counter" data-target="20">0</span>+<div class="lbl">Journal Publications</div></div>
+        <div class="hero-stat"><span class="num counter" data-target="5">0</span>+<div class="lbl">Patents</div></div>
+        <div class="hero-stat"><span class="num counter" data-target="34">0</span>+<div class="lbl">Conferences</div></div>
+        <div class="hero-stat"><span class="num counter" data-target="18">0</span>+<div class="lbl">Years Exp.</div></div>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-outline" onclick="showSection('contact')">✉ Contact Me</button>
+      </div>
+      <div class="hero-profiles">
+        <a class="profile-pill" href="https://orcid.org/0000-0002-0577-8722" target="_blank">🆔 ORCiD</a>
+        <a class="profile-pill" href="https://scholar.google.co.in/citations?user=SVoSzSAAAAAJ" target="_blank">📚 Google Scholar</a>
+        <a class="profile-pill" href="https://www.scopus.com/authid/detail.uri?authorId=57555956800" target="_blank">🔬 Scopus</a>
+        <a class="profile-pill" href="https://www.researchgate.net/profile/Pavitha-Nooji" target="_blank">🔗 ResearchGate</a>
+        <a class="profile-pill" href="https://www.webofscience.com/wos/?mode=Nextgen&path=%2Fwos%2Fauthor%2Frid%2FABF-7429-2020" target="_blank">🌐 Web of Science</a>
+        <a class="profile-pill" href="https://vidwan.inflibnet.ac.in/profile/357323" target="_blank">🎓 Vidwan</a>
+        <a class="profile-pill" href="mailto:pavitha.nooji@vupune.ac.in">✉ Email</a>
+      </div>
+    </div>
+    <div class="profile-card fade-up d2">
+      <div class="profile-info">
+        <h3>Dr. Pavitha Nooji</h3>
+        <p class="sub">Associate Dean - Faculty of Science and Technology · Assistant Professor — Department of Artificial Intelligence</p>
+        <div class="profile-tags">
+          <span class="profile-tag">XAI</span>
+          <span class="profile-tag">Deep Learning</span>
+          <span class="profile-tag">Credit Risk AI</span>
+          <span class="profile-tag">Healthcare AI</span>
+          <span class="profile-tag">NLP</span>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-meta-row"><span class="ico">📍</span>Pune, Maharashtra, India</div>
+          <div class="profile-meta-row"><span class="ico">🎓</span>PhD — Computer Engineering</div>
+          <div class="profile-meta-row"><span class="ico">🌏</span>Post-Doc — National Taipei University, TAIWAN.</div>
+          <div class="profile-meta-row"><span class="ico">✉</span>pavitha.nooji@vupune.ac.in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== ABOUT ======== -->
+<section id="about">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Background</div>
+    <h2 class="section-title">About Me</h2>
+    <p class="section-subtitle">A passionate researcher, educator, and academic leader bridging AI theory and real-world impact.</p>
+    <div class="about-grid">
+      <div class="card fade-up">
+        <h3>🧬 Professional Summary</h3>
+        <p>Qualified Computer Engineer with around <strong>18 years</strong> of professional experience in industry and academia. Completed <strong>PhD in Computer Engineering (Explainable Artificial Intelligence)</strong> and <strong>Post-Doctoral Research in Artificial Intelligence</strong> from the <strong>National Taipei University of Business, Taiwan (2025–2026)</strong>. Certified Data Scientist with hands-on experience in Machine Learning, leveraging technology to solve real-world business and healthcare problems.</p>
+      </div>
+      <div class="card fade-up d1">
+        <h3>🔧 Core Expertise</h3>
+        <div class="skills-wrap">
+          <span class="skill-tag">Explainable AI (XAI)</span>
+          <span class="skill-tag">Machine Learning</span>
+          <span class="skill-tag">Deep Learning</span>
+          <span class="skill-tag">Natural Language Processing</span>
+          <span class="skill-tag">Data Science</span>
+          <span class="skill-tag">Credit Risk AI</span>
+          <span class="skill-tag">Healthcare AI</span>
+          <span class="skill-tag">Computer Vision</span>
+          <span class="skill-tag">Ensemble Methods</span>
+          <span class="skill-tag">Hyperparameter Tuning</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Big Data</span>
+          <span class="skill-tag">Generative AI</span>
+          <span class="skill-tag">Federated Learning</span>
+        </div>
+      </div>
+      <div class="card fade-up d2">
+        <h3>📬 Contact Details</h3>
+        <div class="contact-pairs">
+          <div class="contact-pair"><span class="ico">✉</span><div><div class="lbl">Official Email</div><a href="mailto:pavitha.nooji@vupune.ac.in">pavitha.nooji@vupune.ac.in</a></div></div>
+          <div class="contact-pair"><span class="ico">✉</span><div><div class="lbl">Personal Email</div><a href="mailto:pavithanrai@gmail.com">pavithanrai@gmail.com</a></div></div>
+          <div class="contact-pair"><span class="ico">📍</span><div><div class="lbl">Location</div><span>Pune, Maharashtra, India</span></div></div>
+        </div>
+      </div>
+      <div class="card fade-up d3">
+        <h3>🌐 Academic Profiles</h3>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
+          <a href="https://orcid.org/0000-0002-0577-8722" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🆔 ORCiD: 0000-0002-0577-8722</a>
+          <a href="https://scholar.google.co.in/citations?user=SVoSzSAAAAAJ" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">📚 Google Scholar</a>
+          <a href="https://www.scopus.com/authid/detail.uri?authorId=57555956800" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🔬 Scopus ID: 57555956800</a>
+          <a href="https://www.researchgate.net/profile/Pavitha-Nooji" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🔗 ResearchGate</a>
+          <a href="https://vidwan.inflibnet.ac.in/profile/357323" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🎓 Vidwan (INFLIBNET)</a>
+        </div>
+      </div>
+      <div class="scholarship-card fade-up d4">
+        <h3>🏆 International Scholarship</h3>
+        <p style="font-size:15px;color:var(--slate2);line-height:1.8;margin-top:12px;">Recipient of <strong style="color:var(--blue-800)">Commonwealth of Learning (COL), Canada — Skill for Work Scholarship (2021–2022)</strong>. Completed the <strong>COL-Grow with Google Skills for Work Certification Programme</strong> including Data Analytics and Project Management through Google and Coursera.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== EXPERIENCE ======== -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Career</div>
+    <h2 class="section-title">Professional Experience</h2>
+    <p class="section-subtitle">18+ years spanning academia, industry, and cutting-edge AI research.</p>
+    <div class="timeline">
+      <div class="tl-item fade-up"><div class="tl-dot"></div><div class="tl-card"><div class="tl-period">Dec 2022 – Present</div><div class="tl-role">Assistant Professor </div><div class="tl-org">Faculty of Science and Technology, Vishwakarma University, Pune, Maharashtra, India</div><span class="tl-badge leadership">Academic Leadership</span></div></div>
+      <div class="tl-item fade-up d1"><div class="tl-dot" style="background:var(--blue-400)"></div><div class="tl-card"><div class="tl-period">Aug 2022 – Dec 2022</div><div class="tl-role">Trainer (Faculty) — Machine Learning &amp; Data Science</div><div class="tl-org">Seven Mentor Training Institute, Pune, Maharashtra, India</div><span class="tl-badge training">Training &amp; Education</span></div></div>
+      <div class="tl-item fade-up d2"><div class="tl-dot"></div><div class="tl-card"><div class="tl-period">Jun 2021 – Jun 2022</div><div class="tl-role">Assistant Professor — AI &amp; Data Science</div><div class="tl-org">Vishwakarma Institute of Technology, Pune, Maharashtra, India</div><span class="tl-badge academia">Academia</span></div></div>
+      <div class="tl-item fade-up d3"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-card"><div class="tl-period">Jan 2020 – Oct 2020</div><div class="tl-role">Lead IT (Data Science)</div><div class="tl-org">Rssquarz Tech Solution Pvt. Ltd., Pune, Maharashtra, India</div><span class="tl-badge industry">Industry</span></div></div>
+      <div class="tl-item fade-up"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-card"><div class="tl-period">Aug 2015 – Dec 2019</div><div class="tl-role">IT Infra Engineer (Data Science Focus)</div><div class="tl-org">Atyati Technologies Pvt. Ltd., Bangalore, Karnataka, India</div><span class="tl-badge industry">Industry</span></div></div>
+      <div class="tl-item fade-up d1"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-card"><div class="tl-period">Jul 2011 – Aug 2015</div><div class="tl-role">Data Analyst Consultant</div><div class="tl-org">A1 Logics, Mangaluru, Karnataka, India</div><span class="tl-badge industry">Industry</span></div></div>
+      <div class="tl-item fade-up d2"><div class="tl-dot"></div><div class="tl-card"><div class="tl-period">Nov 2009 – Apr 2011</div><div class="tl-role">Faculty — Department of Computer Engineering</div><div class="tl-org">Siddaganga Institute of Technology, Tumkur, Karnataka, India</div><span class="tl-badge academia">Academia</span></div></div>
+      <div class="tl-item fade-up d3"><div class="tl-dot"></div><div class="tl-card"><div class="tl-period">Aug 2007 – Oct 2009</div><div class="tl-role">Faculty — Department of Computer Engineering</div><div class="tl-org">Vivekananda College of Engineering &amp; Technology, Puttur, Karnataka, India</div><span class="tl-badge academia">Academia</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== EDUCATION ======== -->
+<section id="education">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Qualifications</div>
+    <h2 class="section-title">Academic Education</h2>
+    <p class="section-subtitle">A strong foundation in Computer Engineering enriched by global research exposure.</p>
+    <div class="edu-grid">
+      <div class="edu-card gold fade-up"><div class="edu-degree">Post-Doctoral Researcher</div><div class="edu-field">🌏 Artificial Intelligence</div><div class="edu-inst">National Taipei University of Business, TAIWAN</div><div class="edu-period">📅 2025 – 2026</div><div class="edu-grade gold">International Post-Doctoral Fellowship</div></div>
+      <div class="edu-card fade-up d1"><div class="edu-degree">PhD in Computer Engineering</div><div class="edu-field">🧠 Explainable Artificial Intelligence (XAI)</div><div class="edu-inst">MIT World Peace University, Pune, Maharashtra, India</div><div class="edu-period">📅 2020 – 2024</div><div class="edu-grade">Coursework CGPA: 10/10 ⭐</div></div>
+      <div class="edu-card fade-up d2"><div class="edu-degree">M.E. in Computer Engineering</div><div class="edu-field">💻 Computer Engineering</div><div class="edu-inst">University of Pune, Maharashtra, India</div><div class="edu-period">📅 2013 – 2015</div><div class="edu-grade">CGPA: 8.4 — First Class with Distinction</div></div>
+      <div class="edu-card fade-up d3"><div class="edu-degree">B.E. in Computer Science &amp; Engineering</div><div class="edu-field">🖥 Computer Science &amp; Engineering</div><div class="edu-inst">Visvesvaraya Technological University, Karnataka, India</div><div class="edu-period">📅 2002 – 2006</div><div class="edu-grade">71.28% — First Class</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== RESEARCH ======== -->
+<section id="research">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Scholarly Work</div>
+    <h2 class="section-title">Research Focus</h2>
+    <p class="section-subtitle">Advancing AI with explainability, trustworthiness, and real-world applicability.</p>
+    <div class="research-grid">
+      <div class="research-card fade-up"><div class="research-ico">🧠</div><h3>Explainable AI (XAI)</h3><p>Developing transparent and interpretable AI models for high-stakes domains like finance and healthcare. PhD thesis focused on ensemble XAI frameworks for credit risk prediction.</p></div>
+      <div class="research-card fade-up d1"><div class="research-ico">💳</div><h3>Credit Risk &amp; Financial AI</h3><p>Multi-stage stacked ensemble classifiers, hyperparameter optimization, and explainable frameworks for credit default risk forecasting in SMEs and corporate finance.</p></div>
+      <div class="research-card fade-up d2"><div class="research-ico">🏥</div><h3>Healthcare AI</h3><p>Deep learning models for Alzheimer's classification, seizure detection using EEG-ECG fusion, liver transplantation clinical decision support, and cancer detection.</p></div>
+      <div class="research-card fade-up d3"><div class="research-ico">💬</div><h3>Natural Language Processing</h3><p>Sentiment analysis, emotion detection, fake news detection, code generation from natural language, movie recommendation systems, and health data insights via NLP.</p></div>
+      <div class="research-card fade-up d4"><div class="research-ico">👁</div><h3>Computer Vision &amp; Deep Learning</h3><p>CNN-based finger vein identification, cyclone intensity estimation, brain tumor classification, automated image captioning, and supply chain traceability using ML.</p></div>
+      <div class="research-card fade-up"><div class="research-ico">🔮</div><h3>Generative AI &amp; LLMs</h3><p>Exploring Retrieval-Augmented Generation (RAG), multimodal cognitive processing (MedIntelliCare), and AI-driven smart systems for real-time applications.</p></div>
+    </div>
+    <div class="research-highlight">
+      <h3>🏆 PhD Research Highlight</h3>
+      <p style="font-size:15px;color:var(--slate2);line-height:1.85;margin-top:10px;">Doctoral research titled <strong style="color:var(--navy)">"Explainable Artificial Intelligence for Credit Risk Prediction"</strong> at MIT World Peace University (2020–2024) focused on developing novel multi-stage stacked ensemble classifiers with heterogeneous base learners, adaptive 1D-CNNs for tabular data, and interpretive ensemble frameworks combining multiple XAI techniques to enhance trust in automated credit decisions. Achieved a perfect CGPA of 10/10 in coursework.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== PUBLICATIONS ======== -->
+<section id="publications">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Scholarly Output</div>
+    <h2 class="section-title">Journal Publications</h2>
+    <p class="section-subtitle">Peer-reviewed contributions to Scopus, Web of Science, ABDC, and leading international journals.</p>
+    <div class="pub-filters">
+      <button class="filter-btn active" onclick="filterPubs('all',this)">All</button>
+      <button class="filter-btn" onclick="filterPubs('scopus',this)">Scopus / WoS</button>
+      <button class="filter-btn" onclick="filterPubs('abdc',this)">ABDC</button>
+      <button class="filter-btn" onclick="filterPubs('peer',this)">Peer Reviewed</button>
+    </div>
+    <div class="pub-list" id="pubGrid">
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">1</div><div class="pub-content"><div class="pub-title">MedIntelliCare: Neurodynamic-inspired AI for medical decision support by integrating retrieval-augmented generation with multimodal cognitive processing</div><div class="pub-journal">Cognitive Neurodynamics, Springer, 2026</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-tag wos">WoS</span><span class="pub-year">2026</span></div><a class="pub-doi" href="https://doi.org/10.1007/s11571-026-10429-z" target="_blank">↗ DOI Link</a></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">2</div><div class="pub-content"><div class="pub-title">Optimizing Corporate Risk Prediction: A Hyperparameter Tuning Approach for Enhanced Performance</div><div class="pub-journal">International Journal of Engineering Trends and Technology (IJETT), vol. 74, no. 2, pp. 345-352, 2026</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2026</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">3</div><div class="pub-content"><div class="pub-title">An Explainable Deep Learning Model for Classification and Analysis of Alzheimer's Disease for Clinical Trust</div><div class="pub-journal">Engineering, Technology &amp; Applied Science Research, vol. 15, no. 6, pp. 28762–28768, Dec. 2025</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-tag wos">WoS</span><span class="pub-year">2025</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">4</div><div class="pub-content"><div class="pub-title">Cutting-Edge Techniques for Detecting Fake Reviews</div><div class="pub-journal">EAI Endorsed Transactions on AI and Robotics, vol. 4, Jul. 2025</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2025</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">5</div><div class="pub-content"><div class="pub-title">Machine Learning Models for Diabetes Risk Assessment</div><div class="pub-journal">International Journal of Intelligent Systems and Applications in Engineering (IJISAE), 2024</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2024</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">6</div><div class="pub-content"><div class="pub-title">Efficient Defense Against Adversarial Attacks</div><div class="pub-journal">Journal of Computational Analysis and Applications, 2024</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2024</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">7</div><div class="pub-content"><div class="pub-title">Interpretive Ensemble Framework for Credit Default Risk Forecasting</div><div class="pub-journal">International Journal of Intelligent Systems and Applications in Engineering (IJISAE), 2024</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2024</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">8</div><div class="pub-content"><div class="pub-title">Explainable Ensemble Technique for Enhancing Credit Risk Prediction</div><div class="pub-journal">IAES International Journal of Artificial Intelligence, 2024</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2024</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">9</div><div class="pub-content"><div class="pub-title">Explainable Multistage Ensemble 1D Convolutional Neural Network for Trustworthy Credit Decision</div><div class="pub-journal">International Journal of Advanced Computer Science and Applications (IJACSA), 2024</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2024</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">10</div><div class="pub-content"><div class="pub-title">A Novel Multi-Stage Stacked Ensemble Classifier using Heterogeneous Base Learners</div><div class="pub-journal">International Journal of Engineering Trends and Technology (IJETT), 2023</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2023</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">11</div><div class="pub-content"><div class="pub-title">Adaptive One-Dimensional Convolutional Neural Network for Tabular Data</div><div class="pub-journal">Journal on Recent and Innovation Trends in Computing and Communication (IJRITCC), 2023</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2023</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">12</div><div class="pub-content"><div class="pub-title">Optimizing Machine Learning Models: An Adaptive Hyperparameter Tuning Approach</div><div class="pub-journal">International Journal of Intelligent Systems and Applications in Engineering (IJISAE), 2023</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2023</span></div></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">13</div><div class="pub-content"><div class="pub-title">Brain Tumor Classification using Machine Learning</div><div class="pub-journal">Journal of Pharmaceutical Research International, 33(59A), pp. 790–797, 2021</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2021</span></div><a class="pub-doi" href="https://doi.org/10.9734/jpri/2021/v33i59A34330" target="_blank">↗ DOI</a></div></div>
+      <div class="pub-card" data-cat="scopus"><div class="pub-num">14</div><div class="pub-content"><div class="pub-title">Comparative Analysis of Regression Algorithms for College Prediction</div><div class="pub-journal">Design Engineering (Toronto), pp. 6631–6643, Dec. 2021</div><div class="pub-tags"><span class="pub-tag">Scopus</span><span class="pub-year">2021</span></div></div></div>
+      <div class="pub-card" data-cat="abdc"><div class="pub-num">15</div><div class="pub-content"><div class="pub-title">Machine Learning for Credit Default Prediction in SMEs: A Study from Emerging Economy</div><div class="pub-journal">Accountancy Business and Public Interest (ABDC B Category)</div><div class="pub-tags"><span class="pub-tag abdc">ABDC B</span></div></div></div>
+      <div class="pub-card" data-cat="abdc"><div class="pub-num">16</div><div class="pub-content"><div class="pub-title">Smart Financial Management System Based on Machine Learning and Big Data Analytics</div><div class="pub-journal">Manager – The British Journal of Administrative Management (ABDC C Category)</div><div class="pub-tags"><span class="pub-tag abdc">ABDC C</span></div></div></div>
+      <div class="pub-card" data-cat="peer"><div class="pub-num">17</div><div class="pub-content"><div class="pub-title">Movie Recommendation and Sentiment Analysis Using Machine Learning</div><div class="pub-journal">Global Transitions (Elsevier), 2022</div><div class="pub-tags"><span class="pub-tag">Elsevier</span><span class="pub-tag wos">Peer Reviewed</span><span class="pub-year">2022</span></div><a class="pub-doi" href="https://doi.org/10.1016/j.gltp.2022.03.012" target="_blank">↗ DOI</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== PATENTS ======== -->
+<section id="patents">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Intellectual Property</div>
+    <h2 class="section-title">Indian Patents</h2>
+    <p class="section-subtitle">5 filed and published Indian patents spanning AI, healthcare, and financial technology.</p>
+    <div class="patent-grid">
+      <div class="patent-card fade-up"><div class="patent-tag">Patent Filed &amp; Published</div><div class="patent-title">AI-Driven Smart Glasses for Real-Time Language Translation</div><div class="patent-num">202521091299 A</div><div class="patent-date">Filed: 24/09/2025 &nbsp;·&nbsp; Published: 10/10/2025</div></div>
+      <div class="patent-card fade-up d1"><div class="patent-tag">Patent Filed &amp; Published</div><div class="patent-title">Hybrid Deep Learning Framework for Seizure Detection Using EEG-ECG Fusion and Classifier Weight Optimization</div><div class="patent-num">202521037943</div><div class="patent-date">Filed: 21/04/2025 &nbsp;·&nbsp; Published: 09/05/2025</div></div>
+      <div class="patent-card fade-up d2"><div class="patent-tag">Patent Filed &amp; Published</div><div class="patent-title">A System for Novel Integration Strategy for Strategic Financial Risk Management</div><div class="patent-num">202221038549</div><div class="patent-date">Filed: 05/07/2022 &nbsp;·&nbsp; Published: 22/07/2022</div></div>
+      <div class="patent-card fade-up d3"><div class="patent-tag">Patent Filed &amp; Published</div><div class="patent-title">CNN Based Finger Vein Identification System</div><div class="patent-num">202221008798</div><div class="patent-date">Filed: 19/02/2022 &nbsp;·&nbsp; Published: 11/03/2022</div></div>
+      <div class="patent-card fade-up d4"><div class="patent-tag">Patent Filed &amp; Published</div><div class="patent-title">Methodology for Analyzing the Quality of Websites Based on Machine Learning Techniques</div><div class="patent-num">202221000439</div><div class="patent-date">Filed: 04/01/2022 &nbsp;·&nbsp; Published: 14/01/2022</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== CONFERENCES ======== -->
+<section id="conferences">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Conference Papers</div>
+    <h2 class="section-title">Conference Publications</h2>
+    <p class="section-subtitle">40+ papers published and presented at Scopus-indexed international conferences.</p>
+    <div class="pub-filters">
+      <button class="filter-btn active" onclick="filterConf('all',this)">All</button>
+      <button class="filter-btn" onclick="filterConf('2026',this)">2026</button>
+      <button class="filter-btn" onclick="filterConf('2025',this)">2025</button>
+      <button class="filter-btn" onclick="filterConf('2024',this)">2024</button>
+      <button class="filter-btn" onclick="filterConf('2023',this)">2023</button>
+      <button class="filter-btn" onclick="filterConf('2022',this)">2022</button>
+      <button class="filter-btn" onclick="filterConf('2021',this)">2021</button>
+    </div>
+    <div class="conf-list" id="confGrid">
+      <div class="conf-card" data-year="2026"><div class="conf-yr">2026</div><div><div class="conf-title">Explainable Deep Learning Solutions for Real-Time Clinical Decision Support in Liver Transplantation</div><div class="conf-venue">SmartCom 2026</div><div class="conf-index">Accepted for Publication</div></div></div>
+      <div class="conf-card" data-year="2026"><div class="conf-yr">2026</div><div><div class="conf-title">A Soft Voting Ensemble Approach for Accurate and Reliable Sentiment Analysis</div><div class="conf-venue">SmartCom 2026</div><div class="conf-index">Accepted for Publication</div></div></div>
+      <div class="conf-card" data-year="2025"><div class="conf-yr">2025</div><div><div class="conf-title">Automated Analysis of Blood Cell Images for Cancer Detection</div><div class="conf-venue">ASSET 2025 — International Conference on AI Systems and Sustainable Technologies</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2025"><div class="conf-yr">2025</div><div><div class="conf-title">Movie Recommendation System with Collaborative Filtering</div><div class="conf-venue">9th International Conference on Inventive Systems and Control (ICISC) 2025</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2025"><div class="conf-yr">2025</div><div><div class="conf-title">Preserving Connections: A Study on Churn Prediction in the Telecom Sector</div><div class="conf-venue">9th International Conference on Inventive Systems and Control (ICISC) 2025</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2025"><div class="conf-yr">2025</div><div><div class="conf-title">The Transformative Role of AI in Public Health for Cancer Prevention, Early Detection, and Management</div><div class="conf-venue">International Conference on Artificial Intelligence in Oncology (ICAIO) 2025</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2025"><div class="conf-yr">2025</div><div><div class="conf-title">Enhancing Supply Chain Traceability and Transparency Through Machine Learning Implementation</div><div class="conf-venue">IGI Global — Interdisciplinary Approaches to AI, IoE, and ML, 2025</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">Leveraging Deep Learning for Fraud Detection in Financial Transactions</div><div class="conf-venue">ICTCS 2024 — ICT: Applications and Social Interfaces</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">Natural Language Processing and Collocations for Generating Enhanced Health Data Insights</div><div class="conf-venue">ICUIS 2024 — 4th International Conference on Ubiquitous Computing and Intelligent Information Systems (IEEE)</div><div class="conf-index">DOI: 10.1109/ICUIS64676.2024.10866531</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">Boosting Multi-Class Emotion Detection Through Hyperparameter Optimization</div><div class="conf-venue">ICICNIS 2024 — International Conference on IoT Based Control Networks and Intelligent Systems (IEEE)</div><div class="conf-index">DOI: 10.1109/ICICNIS64247.2024.10823278</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">Intelligent Predictive Maintenance for Smart Building Systems</div><div class="conf-venue">2nd International Conference on Self Sustainable Artificial Intelligence Systems (ICSSAS) 2024</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">NL2Code: Harnessing Transformers for Automatic Code Generation from Natural Language Descriptions</div><div class="conf-venue">International Conference on Smart Computing and Communication 2024</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2024"><div class="conf-yr">2024</div><div><div class="conf-title">Fake News Detection Using Machine Learning</div><div class="conf-venue">Lecture Notes in Electrical Engineering, 2024</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2023"><div class="conf-yr">2023</div><div><div class="conf-title">Obstacle Detection Using Arduino Board and Bluetooth Control</div><div class="conf-venue">ICTCS 2023 — Conference on ICT for Competitive Strategies</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2023"><div class="conf-yr">2023</div><div><div class="conf-title">Automated Image Captioning and Speech Synthesis</div><div class="conf-venue">INCOFT 2023 — 2nd International Conference on Futuristic Technologies</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2023"><div class="conf-yr">2023</div><div><div class="conf-title">Application of Natural Language Processing (NLP) in Machine Learning</div><div class="conf-venue">AECE 2023 — 3rd International Conference on Advancement in Electronics &amp; Communication Engineering</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2023"><div class="conf-yr">2023</div><div><div class="conf-title">Cyclone Intensity Estimation Using CNN</div><div class="conf-venue">International Conference on Self Sustainable Artificial Intelligence 2023</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2023"><div class="conf-yr">2023</div><div><div class="conf-title">Enhancing Brain Tumor Detection Classification by Computational Intelligence</div><div class="conf-venue">2nd International Conference on Electronics and Renewable Systems 2023</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Comparative Analysis of Classification Models in Design Process of Ensemble Classifier</div><div class="conf-venue">ICTCS 2022 — Dec 2022</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Ensemble Approach with Hyperparameter Tuning for Credit Worthiness Prediction</div><div class="conf-venue">IEEE GCAT 2022 — 3rd Global Conference for Advancement in Technology (Oct 2022)</div><div class="conf-index">IEEE · Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Explainable AI for Sentiment Analysis</div><div class="conf-venue">ICTIS 2022 (Apr 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Mouse Cursor Control Using Facial Movements — An HCI Application</div><div class="conf-venue">ICSCDS 2022 (Apr 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Analysis of Clustering Algorithms for Music Recommendation</div><div class="conf-venue">7th International Conference for Convergence in Technology (I2CT) Apr 2022</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Fake News Detection using Machine Learning</div><div class="conf-venue">ICEI 2022 (Mar 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">A Comparative Study of Different Regression Techniques for House Price Prediction</div><div class="conf-venue">IC-ICN-2022 (Feb 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Early Prediction of Employee Attrition using Data Mining Techniques</div><div class="conf-venue">IC-ICN-2022 (Feb 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Movie Recommendation and Sentiment Analysis</div><div class="conf-venue">ICIEA (Feb 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2022"><div class="conf-yr">2022</div><div><div class="conf-title">Design and Implementation of Multipurpose Chatbot</div><div class="conf-venue">ICSSIT 2022 (Jan 2022)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2021"><div class="conf-yr">2021</div><div><div class="conf-title">Hospital Management System using PHP and MySQL</div><div class="conf-venue">International Conference on Recent Trends in Engineering and Technology (Nov 2021)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2021"><div class="conf-yr">2021</div><div><div class="conf-title">Diabetes Prediction using Data Mining Techniques</div><div class="conf-venue">International Conference on Recent Trends in Engineering and Technology (Nov 2021)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2021"><div class="conf-yr">2021</div><div><div class="conf-title">Demystifying Machine Learning Applications in Breast Cancer Detection</div><div class="conf-venue">International Conference on Recent Trends in Engineering and Technology (Nov 2021)</div><div class="conf-index">Scopus Indexed</div></div></div>
+      <div class="conf-card" data-year="2015"><div class="conf-yr">2015</div><div><div class="conf-title">Tactics for Providing Location Privacy Against Global Adversaries in Wireless Sensor Networks</div><div class="conf-venue">International Conference on Computer, Communication and Control (IC4), Sep 2015</div><div class="conf-index">Scopus Indexed</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== CERTIFICATIONS ======== -->
+<section id="certifications">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Professional Development</div>
+    <h2 class="section-title">Certifications &amp; Courses</h2>
+    <p class="section-subtitle">Professional certifications from leading global platforms in AI, Data Science, and Cloud.</p>
+    <div class="cert-grid">
+      <div class="cert-card fade-up"><div class="cert-ico">🏅</div><div><div class="cert-name">Certified Data Scientist</div><div class="cert-issuer">IABAC</div></div></div>
+      <div class="cert-card fade-up d1"><div class="cert-ico">📊</div><div><div class="cert-name">Google Data Analytics</div><div class="cert-issuer">Coursera &amp; Google</div></div></div>
+      <div class="cert-card fade-up d2"><div class="cert-ico">📋</div><div><div class="cert-name">Google Project Management</div><div class="cert-issuer">Coursera &amp; Google</div></div></div>
+      <div class="cert-card fade-up d3"><div class="cert-ico">🗄</div><div><div class="cert-name">Big Data Specialization</div><div class="cert-issuer">Coursera &amp; UC San Diego</div></div></div>
+      <div class="cert-card fade-up"><div class="cert-ico">🤖</div><div><div class="cert-name">Prompt Engineering Specialization</div><div class="cert-issuer">Coursera &amp; Vanderbilt University</div></div></div>
+      <div class="cert-card fade-up d1"><div class="cert-ico">🔵</div><div><div class="cert-name">IBM Introduction to Machine Learning Specialization</div><div class="cert-issuer">Coursera &amp; IBM</div></div></div>
+      <div class="cert-card fade-up d2"><div class="cert-ico">✨</div><div><div class="cert-name">Generative AI for Educators &amp; Teachers</div><div class="cert-issuer">Coursera</div></div></div>
+      <div class="cert-card fade-up d3"><div class="cert-ico">💼</div><div><div class="cert-name">IBM AI Foundations for Business</div><div class="cert-issuer">Coursera &amp; IBM</div></div></div>
+      <div class="cert-card fade-up"><div class="cert-ico">🧮</div><div><div class="cert-name">Introduction to Transfer Learning</div><div class="cert-issuer">Great Learning Academy</div></div></div>
+      <div class="cert-card fade-up d1"><div class="cert-ico">🐍</div><div><div class="cert-name">Python Programming — Basic to Advanced</div><div class="cert-issuer">Udemy</div></div></div>
+      <div class="cert-card fade-up d2"><div class="cert-ico">📈</div><div><div class="cert-name">Ultimate Python Bootcamp for Data Science &amp; ML</div><div class="cert-issuer">Udemy</div></div></div>
+      <div class="cert-card fade-up d3"><div class="cert-ico">🏫</div><div><div class="cert-name">Artificial Intelligence (AI) in the Classroom</div><div class="cert-issuer">Udemy</div></div></div>
+      <div class="cert-card fade-up"><div class="cert-ico">🧪</div><div><div class="cert-name">Machine Learning &amp; Deep Learning in Python &amp; R</div><div class="cert-issuer">Udemy</div></div></div>
+      <div class="cert-card fade-up d1"><div class="cert-ico">🌱</div><div><div class="cert-name">Data Science Foundations</div><div class="cert-issuer">Great Learning Academy</div></div></div>
+      <div class="cert-card fade-up d2"><div class="cert-ico">🤖</div><div><div class="cert-name">Artificial Intelligence in Python</div><div class="cert-issuer">Great Learning Academy</div></div></div>
+      <div class="cert-card fade-up d3"><div class="cert-ico">🚀</div><div><div class="cert-name">Artificial Intelligence Projects</div><div class="cert-issuer">Great Learning Academy</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== ADMIN ======== -->
+<section id="admin">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Leadership</div>
+    <h2 class="section-title">Administrative Roles</h2>
+    <p class="section-subtitle">Leadership responsibilities at Vishwakarma University, Pune.</p>
+    <div class="admin-grid">
+      <div class="admin-card fade-up"><div class="admin-ico">🏛</div><div><div class="admin-role">Associate Dean</div><div class="admin-dept">Faculty of Science and Technology</div></div></div>
+      <div class="admin-card fade-up d1"><div class="admin-ico">👩‍💼</div><div><div class="admin-role">Head of the Department</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d2"><div class="admin-ico">📅</div><div><div class="admin-role">Academic Coordinator</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d3"><div class="admin-ico">🗂</div><div><div class="admin-role">Project Coordinator</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up"><div class="admin-ico">💼</div><div><div class="admin-role">Internship Coordinator</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d1"><div class="admin-ico">🏫</div><div><div class="admin-role">Member of Academic Council</div><div class="admin-dept">Vishwakarma University</div></div></div>
+      <div class="admin-card fade-up d2"><div class="admin-ico">📖</div><div><div class="admin-role">Chairperson, Board of Studies</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d3"><div class="admin-ico">📝</div><div><div class="admin-role">Member Secretary, Board of Studies</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up"><div class="admin-ico">🏭</div><div><div class="admin-role">Member Secretary, Industry Advisory Board</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d1"><div class="admin-ico">🧭</div><div><div class="admin-role">Chairperson, Department Advisory Board</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+      <div class="admin-card fade-up d2"><div class="admin-ico">🔬</div><div><div class="admin-role">Chairperson, Research Advisory Board</div><div class="admin-dept">Artificial Intelligence Department</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FDP ======== -->
+<section id="fdp">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Continuous Learning</div>
+    <h2 class="section-title">FDP / STTP Attended</h2>
+    <p class="section-subtitle">Continuous professional development through Faculty Development Programs and Short-Term Training Programs.</p>
+    <div class="fdp-list">
+      <div class="fdp-card fade-up"><div class="fdp-title">FDP on NEP-2020: Orientation &amp; Sensitization under Malaviya Mission – Teacher Training Programme (MM-TTP) of UGC | Grade: A+</div><div class="fdp-meta"><span class="fdp-yr">2025</span><span class="fdp-org">UGC-MMTTC, JNV University, Jodhpur</span><span class="fdp-type">Two Weeks</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">FDP on "Augmented &amp; Virtual Reality and Block Chain Technologies"</div><div class="fdp-meta"><span class="fdp-yr">Sep–Oct 2025</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">FDP on "Agentic AI for a Smarter, Adaptive, and Responsible Future"</div><div class="fdp-meta"><span class="fdp-yr">Oct 2025</span><span class="fdp-org">Vishwakarma Institute of Technology, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">STTP on Data Analytics</div><div class="fdp-meta"><span class="fdp-yr">Nov 2024</span><span class="fdp-org">Vishwakarma University, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">FDP on Leveraging Generative AI for Enhanced Teaching and Research</div><div class="fdp-meta"><span class="fdp-yr">Oct 2024</span><span class="fdp-org">Vishwakarma University, Pune</span><span class="fdp-type">FDP</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">FDP on Machine Learning Bootcamp</div><div class="fdp-meta"><span class="fdp-yr">Jul 2024</span><span class="fdp-org">Vishwakarma Institute of Information Technology, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">FDP on Cloud Infrastructure (AWS)</div><div class="fdp-meta"><span class="fdp-yr">Aug 2023</span><span class="fdp-org">Vishwakarma University, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">FDP on Recent Trends in Computing 3.0</div><div class="fdp-meta"><span class="fdp-yr">Oct 2023</span><span class="fdp-org">Vishwakarma Institute of Technology, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">FDP on Innovative Teaching and Learning Pedagogy</div><div class="fdp-meta"><span class="fdp-yr">Jul 2023</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">FDP on Machine Learning</div><div class="fdp-meta"><span class="fdp-yr">Jul 2023</span><span class="fdp-org">Dr. D Y Patil Institute of Engineering &amp; Management Research, Akurdi</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">International STTP on Mathematical Modelling and Computational Software</div><div class="fdp-meta"><span class="fdp-yr">Mar–Apr 2023</span><span class="fdp-org">Hindustan Institute of Technology</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">ATAL FDP on "Quantum Computing for Real World Applications"</div><div class="fdp-meta"><span class="fdp-yr">Jan 2022</span><span class="fdp-org">Vishwakarma Institute of Technology, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">FDP on "Recent Trends in Smart Computing"</div><div class="fdp-meta"><span class="fdp-yr">Oct 2021</span><span class="fdp-org">VIIT Pune (CSI Pune Chapter)</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">FDP on "Emerging Paradigms in Artificial Intelligence and Data Science"</div><div class="fdp-meta"><span class="fdp-yr">Aug 2021</span><span class="fdp-org">Vishwakarma Institute of Technology, Pune</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">National Level FDP: Recent Advances in Computer Science and Allied Domains (RACSAD-2021)</div><div class="fdp-meta"><span class="fdp-yr">Jul 2021</span><span class="fdp-org">SVIT Nashik</span><span class="fdp-type">One Week</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">FDP on "Artificial Intelligence and Machine Learning to Advance Academic Research" (with Vodafone)</div><div class="fdp-meta"><span class="fdp-yr">Jun–Jul 2021</span><span class="fdp-type">FDP</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">FDP on "Augment Reality &amp; Virtual Reality" (IEEE, IE, ISTE)</div><div class="fdp-meta"><span class="fdp-yr">Jun 2021</span><span class="fdp-type">FDP</span></div></div>
+      <div class="fdp-card fade-up d2"><div class="fdp-title">AICTE AQIS STTP: "Innovative &amp; Inventive Problem Solving"</div><div class="fdp-meta"><span class="fdp-yr">Jun–Jul 2021</span><span class="fdp-type">AICTE Sponsored</span></div></div>
+      <div class="fdp-card fade-up"><div class="fdp-title">International STTP: 'Advanced Applications in AI and Machine Learning'</div><div class="fdp-meta"><span class="fdp-yr">Aug 2021</span><span class="fdp-type">International</span></div></div>
+      <div class="fdp-card fade-up d1"><div class="fdp-title">STTP on Outcomes-Based Teaching, Assessments and Evaluation</div><div class="fdp-meta"><span class="fdp-yr">Aug 2021</span><span class="fdp-org">NBN Sinhagad School of Engg. &amp; Inpods Inc., USA</span><span class="fdp-type">National Level</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== ACHIEVEMENTS (hidden) ======== -->
+<!---section id="achievements">...</section---->
+
+<!-- ======== CONTACT ======== -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="rule"></div>
+    <div class="section-eyebrow">Get in Touch</div>
+    <h2 class="section-title">Contact</h2>
+    <p class="section-subtitle">Open to collaborations, research partnerships, keynotes, and academic discussions.</p>
+      <div class="info-card fade-up d2">
+        <h3>Contact Information</h3>
+        <div class="info-item"><div class="info-ico">✉</div><div><div class="info-lbl">Official Email</div><div class="info-val"><a href="mailto:pavitha.nooji@vupune.ac.in">pavitha.nooji@vupune.ac.in</a></div></div></div>
+        <div class="info-item"><div class="info-ico">✉</div><div><div class="info-lbl">Personal Email</div><div class="info-val"><a href="mailto:pavithanrai@gmail.com">pavithanrai@gmail.com</a></div></div></div>
+        <div class="info-item"><div class="info-ico">📍</div><div><div class="info-lbl">Institutional Address</div><div class="info-val">Survey No. 2, 3, 4, Laxminagar, Kondhwa Budruk, Pune-411048, Maharashtra, India</div></div></div>
+        <div class="info-item"><div class="info-ico">🏛</div><div><div class="info-lbl">Institution</div><div class="info-val">Vishwakarma University, Pune</div></div></div>
+        <div style="margin-top:20px;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--slate3);margin-bottom:12px;font-weight:500;">Academic Profiles</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <a href="https://orcid.org/0000-0002-0577-8722" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🆔 ORCiD: 0000-0002-0577-8722</a>
+            <a href="https://scholar.google.co.in/citations?user=SVoSzSAAAAAJ" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">📚 Google Scholar</a>
+            <a href="https://www.scopus.com/authid/detail.uri?authorId=57555956800" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🔬 Scopus ID: 57555956800</a>
+            <a href="https://www.researchgate.net/profile/Pavitha-Nooji" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🔗 ResearchGate</a>
+            <a href="https://www.webofscience.com/wos/?mode=Nextgen&path=%2Fwos%2Fauthor%2Frid%2FABF-7429-2020" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🌐 Web of Science</a>
+            <a href="https://vidwan.inflibnet.ac.in/profile/357323" target="_blank" class="footer-profile-link" style="background:var(--off-white);border-color:var(--border2);color:var(--slate2);">🎓 Vidwan</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FOOTER ======== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">Dr. Pavitha Nooji</div>
+        <p>Associate Dean - Faculty of Science and Technology &amp; Assistant Professor — Department of Artificial Intelligence, Faculty of Science &amp; Technology, Vishwakarma University, Pune. PhD in Explainable AI · Post-Doctoral Researcher (NTUB Taiwan) · Certified Data Scientist.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul class="footer-nav">
+          <li><a onclick="showSection('home')">Home</a></li>
+          <li><a onclick="showSection('about')">About</a></li>
+          <li><a onclick="showSection('experience')">Experience</a></li>
+          <li><a onclick="showSection('education')">Education</a></li>
+          <li><a onclick="showSection('research')">Research</a></li>
+          <li><a onclick="showSection('publications')">Publications</a></li>
+          <li><a onclick="showSection('patents')">Patents</a></li>
+          <li><a onclick="showSection('conferences')">Conferences</a></li>
+          <li><a onclick="showSection('certifications')">Certifications</a></li>
+          <li><a onclick="showSection('admin')">Admin Roles</a></li>
+          <li><a onclick="showSection('fdp')">FDP / STTP</a></li>
+          <li><a onclick="showSection('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Academic Profiles</h4>
+        <div class="footer-profiles">
+          <a class="footer-profile-link" href="https://orcid.org/0000-0002-0577-8722" target="_blank">🆔 ORCiD: 0000-0002-0577-8722</a>
+          <a class="footer-profile-link" href="https://scholar.google.co.in/citations?user=SVoSzSAAAAAJ" target="_blank">📚 Google Scholar</a>
+          <a class="footer-profile-link" href="https://www.scopus.com/authid/detail.uri?authorId=57555956800" target="_blank">🔬 Scopus ID: 57555956800</a>
+          <a class="footer-profile-link" href="https://www.researchgate.net/profile/Pavitha-Nooji" target="_blank">🔗 ResearchGate</a>
+          <a class="footer-profile-link" href="https://www.webofscience.com/wos/?mode=Nextgen&path=%2Fwos%2Fauthor%2Frid%2FABF-7429-2020" target="_blank">🌐 Web of Science</a>
+          <a class="footer-profile-link" href="https://vidwan.inflibnet.ac.in/profile/357323" target="_blank">🎓 Vidwan (INFLIBNET)</a>
+          <a class="footer-profile-link" href="mailto:pavitha.nooji@vupune.ac.in">✉ pavitha.nooji@vupune.ac.in</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-rule"></div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 <span>Dr. Pavitha Nooji</span>. All rights reserved.</div>
+      <div class="footer-bottom-links">
+        <a onclick="showSection('about')">About</a>
+        <a onclick="showSection('publications')">Publications</a>
+        <a onclick="showSection('contact')">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn" onclick="scrollToTop()">↑</button>
+
+<script>
+// ---- EMAILJS INIT ----
+const EMAILJS_PUBLIC_KEY  = 'cQdj_9wQt5bxSZRLd';
+const EMAILJS_SERVICE_ID  = 'service_kir7wo9';
+const EMAILJS_TEMPLATE_ID = 'template_28i5dx5';
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
+// ---- SEND EMAIL ----
+function sendEmail() {
+  const name    = document.getElementById('contact-name').value.trim();
+  const email   = document.getElementById('contact-email').value.trim();
+  const subject = document.getElementById('contact-subject').value.trim();
+  const message = document.getElementById('contact-message').value.trim();
+  const btn     = document.getElementById('sendBtn');
+  const status  = document.getElementById('formStatus');
+
+  if (!name || !email || !message) {
+    status.className = 'form-status error';
+    status.innerHTML = '⚠️ Please fill in your name, email, and message.';
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    status.className = 'form-status error';
+    status.innerHTML = '⚠️ Please enter a valid email address.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Sending…';
+  status.className = 'form-status loading';
+  status.innerHTML = '⏳ Sending your message…';
+
+  const templateParams = {
+    from_name:  name,
+    from_email: email,
+    subject:    subject || '(No subject)',
+    message:    message,
+    to_email:   'pavitha.nooji@vupune.ac.in',
+    reply_to:   email
+  };
+
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    .then(() => {
+      status.className = 'form-status success';
+      status.innerHTML = '✅ Message sent successfully! Dr. Nooji will get back to you soon.';
+      btn.innerHTML = '✔ Sent!';
+      document.getElementById('contact-name').value    = '';
+      document.getElementById('contact-email').value   = '';
+      document.getElementById('contact-subject').value = '';
+      document.getElementById('contact-message').value = '';
+      setTimeout(() => { btn.disabled = false; btn.innerHTML = '✉ Send Message'; }, 4000);
+    })
+    .catch((err) => {
+      console.error('EmailJS error:', err);
+      status.className = 'form-status error';
+      status.innerHTML = '❌ Failed to send. Please email directly: <a href="mailto:pavitha.nooji@vupune.ac.in" style="color:var(--blue-700)">pavitha.nooji@vupune.ac.in</a>';
+      btn.disabled = false;
+      btn.innerHTML = '✉ Try Again';
+    });
+}
+
+// ---- LOADER HELPERS ----
+function showLoader() {
+  const loader = document.getElementById('loader');
+  // Reset the progress bar animation by replacing the element
+  const bar = document.getElementById('loaderBar');
+  if (bar) {
+    bar.style.animation = 'none';
+    // Force reflow to restart animation
+    void bar.offsetWidth;
+    bar.style.animation = '';
+  }
+  loader.classList.remove('hidden');
+}
+function hideLoader() {
+  document.getElementById('loader').classList.add('hidden');
+}
+
+// ---- SECTION NAVIGATION ----
+// Every tab click: show loader → swap section → hide loader
+function showSection(id) {
+  showLoader();
+  setTimeout(() => {
+    // Switch section
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    const sec = document.getElementById(id);
+    if (sec) {
+      sec.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    // Update active nav link
+    document.querySelectorAll('.nav-link').forEach(l => {
+      l.classList.remove('active');
+      if (l.getAttribute('onclick') && l.getAttribute('onclick').includes("'" + id + "'")) {
+        l.classList.add('active');
+      }
+    });
+    setTimeout(triggerCounters, 80);
+    // Hide loader after section is painted
+    setTimeout(hideLoader, 380);
+  }, 520);
+}
+
+function toggleMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// Initial page load: show loader, then reveal home
+window.addEventListener('load', () => {
+  setTimeout(hideLoader, 800);
+});
+
+// ---- FILTER FUNCTIONS ----
+function filterPubs(cat, btn) {
+  document.querySelectorAll('#pubGrid .pub-card').forEach(c => {
+    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'flex' : 'none';
+  });
+  document.querySelectorAll('.pub-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function filterConf(year, btn) {
+  document.querySelectorAll('#confGrid .conf-card').forEach(c => {
+    c.style.display = (year === 'all' || c.dataset.year === year) ? 'flex' : 'none';
+  });
+  document.querySelectorAll('#conferences .pub-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ---- COUNTERS ----
+function triggerCounters() {
+  const counters = document.querySelectorAll('section.active .counter');
+  counters.forEach(c => {
+    if (c.dataset.done) return;
+    c.dataset.done = '1';
+    const target = parseInt(c.dataset.target) || 0;
+    let cur = 0;
+    const step = Math.ceil(target / 28);
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      c.textContent = cur;
+      if (cur >= target) clearInterval(t);
+    }, 45);
+  });
+}
+
+// ---- SCROLL TOP ----
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollTopBtn').classList.toggle('visible', window.scrollY > 400);
+});
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ---- INITIAL SECTION ----
+document.addEventListener('DOMContentLoaded', () => {
+  // Show home directly on first load (loader handles the fade)
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes("'home'")) {
+      l.classList.add('active');
+    }
+  });
+  setTimeout(triggerCounters, 900);
+});
+
+// ---- CUSTOM CURSOR OVERLAY ----
+(function(){
+  const dot  = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (!dot || !ring) return;
+
+  let mx = -200, my = -200;
+  let rx = -200, ry = -200;
+
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  function animate() {
+    dot.style.left = mx + 'px';
+    dot.style.top  = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  const sel = 'a, button, .nav-link, .filter-btn, .profile-pill, .skill-tag, .pub-card, .patent-card, .cert-card, .admin-card, .fdp-card, .conf-card, .tl-card, .edu-card, .research-card, .achieve-card, .stat-box, .card, .btn-primary, .btn-outline, .footer-profile-link, .fslink, .scroll-top, .hamburger';
+
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest(sel)) { dot.classList.add('hovered'); ring.classList.add('hovered'); }
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest(sel)) { dot.classList.remove('hovered'); ring.classList.remove('hovered'); }
+  });
+  document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '0.65'; });
+})();
+</script>
+</body>
+</html>
