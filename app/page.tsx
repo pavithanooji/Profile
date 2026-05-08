@@ -50,18 +50,18 @@ export default function Page() {
         setMobileMenuOpen={setMobileMenuOpen}
       />
       <main>
-        <Home active={activeSection === 'home'} showSection={showSection} />
-        <About active={activeSection === 'about'} />
-        <Experience active={activeSection === 'experience'} />
-        <Education active={activeSection === 'education'} />
-        <Research active={activeSection === 'research'} />
-        <Publications active={activeSection === 'publications'} />
-        <Patents active={activeSection === 'patents'} />
-        <Conferences active={activeSection === 'conferences'} />
-        <Certifications active={activeSection === 'certifications'} />
-        <Admin active={activeSection === 'admin'} />
-        <FDP active={activeSection === 'fdp'} />
-        <Contact active={activeSection === 'contact'} />
+        {activeSection === 'home' && <Home active={true} showSection={showSection} />}
+        {activeSection === 'about' && <About active={true} />}
+        {activeSection === 'experience' && <Experience active={true} />}
+        {activeSection === 'education' && <Education active={true} />}
+        {activeSection === 'research' && <Research active={true} />}
+        {activeSection === 'publications' && <Publications active={true} />}
+        {activeSection === 'patents' && <Patents active={true} />}
+        {activeSection === 'conferences' && <Conferences active={true} />}
+        {activeSection === 'certifications' && <Certifications active={true} />}
+        {activeSection === 'admin' && <Admin active={true} />}
+        {activeSection === 'fdp' && <FDP active={true} />}
+        {activeSection === 'contact' && <Contact active={true} />}
       </main>
       <Footer showSection={showSection} activeSection={activeSection} />
       <ScrollTop />
